@@ -94,8 +94,17 @@ export function Work() {
                     </div>
                   </div>
                   <div className="case-art">
+                    <a className="shot" href={p.live} target="_blank" rel="noreferrer" aria-label={`Open the ${p.name} live demo`}>
+                      <span className="shot-bar" aria-hidden="true">
+                        <i /><i /><i />
+                        <b>{new URL(p.live).host}</b>
+                      </span>
+                      <img src={p.image} alt={`${p.name} home page`} width="1100" height="688" loading="lazy" decoding="async" />
+                    </a>
                     <p>{p.preview.headline}</p>
-                    {p.preview.items.map((item) => <span className="chip" key={item}>{item}</span>)}
+                    <div className="chips">
+                      {p.preview.items.map((item) => <span className="chip" key={item}>{item}</span>)}
+                    </div>
                   </div>
                 </div>
               </article>
