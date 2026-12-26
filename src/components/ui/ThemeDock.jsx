@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { THEMES, applyTheme, readTheme } from "../../lib/theme";
-import { CommandMenu } from "./CommandMenu";
 
 export function ThemeDock() {
   const [state, setState] = useState(readTheme);
@@ -19,13 +18,6 @@ export function ThemeDock() {
     };
   }, [open]);
 
-  // the command menu can change the theme too
-  useEffect(() => {
-    const sync = () => setState(readTheme());
-    window.addEventListener("themechange", sync);
-    return () => window.removeEventListener("themechange", sync);
-  }, []);
-
   const set = (patch, e) => {
     const next = { ...state, ...patch };
     applyTheme(next, e, () => setState(next));
@@ -34,7 +26,6 @@ export function ThemeDock() {
 
   return (
     <div className="dock">
-      <CommandMenu />
       {open ? (
         <div className="dock-panel" role="group" aria-label="Colour theme">
           {THEMES.map((t) => (

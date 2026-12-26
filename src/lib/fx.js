@@ -217,6 +217,94 @@ const EFFECTS = {
     };
   },
 
+  /* a ribbon of gold leaf */
+  gold(box) {
+    const dust = glow(sprite("rgba(255,245,200,1)", "rgba(240,190,70,0)"));
+    return {
+      duration: 1900,
+      front: ring(box, 22, (a, p) => 1 + Math.sin(a * 5 + p * 6) * 0.5),
+      paint(g, pts, p, bits) {
+        line(g, pts, 30, "rgba(40,28,0,.55)");
+        line(g, pts, 14, "#8a6a1f");
+        line(g, pts, 7, "#f0c866");
+        line(g, pts, 1.5, "#fff8e0");
+        g.globalCompositeOperation = "lighter";
+        if (p < 0.9) spawn(bits, onScreen(pts, box.w, box.h), 6, ([x, y]) => ({ x: x + rand(-30, 30), y: y + rand(-30, 30), vx: rand(-15, 15), vy: rand(-40, 10), size: rand(6, 26), fade: rand(0.9, 2), draw: dust }));
+      },
+    };
+  },
+
+  /* a spinning rainbow prism */
+  holo(box) {
+    return {
+      duration: 1900,
+      front: ring(box, 60, (a, p) => 1.2 + Math.cos((a + p * 2.5) * 6) * 0.7),
+      paint(g, pts, p) {
+        g.globalCompositeOperation = "lighter";
+        for (let k = 0; k < 6; k += 1) {
+          const off = (k - 2.5) * 7;
+          line(g, pts, 6, `hsla(${(k * 60 + p * 420) % 360},100%,65%,.8)`, true, off, off * 0.6);
+        }
+        line(g, pts, 2, "#fff");
+      },
+    };
+  },
+
+  /* a tide rising from the floor */
+  ocean({ w, h }) {
+    const bubble = (g, b) => {
+      g.beginPath();
+      g.arc(b.x, b.y, b.size, 0, TAU);
+      g.lineWidth = 2;
+      g.strokeStyle = "#bff8ff";
+      g.stroke();
+    };
+    return {
+      duration: 2100,
+      front: (p) => {
+        const base = h + 60 - smooth(p) * (h + 130);
+        const edge = [];
+        for (let i = POINTS - 3; i >= 0; i -= 1) {
+          const x = (i / (POINTS - 3)) * (w + 40) - 20;
+          edge.push([x, p >= 1 ? -80 : base + Math.sin(x / 110 + p * 11) * 26 + Math.sin(x / 47 - p * 17) * 10]);
+        }
+        return [[-20, h + 80], [w + 20, h + 80], ...edge];
+      },
+      paint(g, pts, p, bits) {
+        const edge = pts.slice(2);
+        line(g, edge, 40, "rgba(0,95,143,.55)", false);
+        line(g, edge, 16, "#0aa6b8", false);
+        line(g, edge, 7, "#3cf2d0", false);
+        line(g, edge, 2, "#fff", false);
+        if (p < 0.9) spawn(bits, onScreen(edge, w, h), 3, ([x, y]) => ({ x, y: y + rand(10, 60), vx: rand(-15, 15), vy: rand(-90, -30), size: rand(2, 9), fade: 1.2, draw: bubble }));
+      },
+    };
+  },
+
+  /* a blossom opening */
+  sakura(box) {
+    const petal = (g, b) => {
+      g.save();
+      g.translate(b.x, b.y);
+      g.rotate(b.life * 7 + b.size);
+      g.fillStyle = b.color;
+      g.beginPath();
+      g.ellipse(0, 0, b.size, b.size * 0.55, 0, 0, TAU);
+      g.fill();
+      g.restore();
+    };
+    return {
+      duration: 2100,
+      front: ring(box, 70, (a, p) => 0.4 + Math.abs(Math.sin((a + p) * 2.5)) * 1.5),
+      paint(g, pts, p, bits) {
+        line(g, pts, 20, "rgba(255,179,201,.55)");
+        line(g, pts, 6, "#ffb3c9");
+        line(g, pts, 1.5, "#fff");
+        if (p < 0.9) spawn(bits, onScreen(pts, box.w, box.h), 5, ([x, y, a]) => ({ x, y, vx: Math.cos(a) * 60 + rand(-60, 20), vy: Math.sin(a) * 60 + rand(-20, 60), gravity: 90, size: rand(6, 14), fade: rand(0.8, 1.6), color: pick(["#ffb3c9", "#ff86ab", "#ffe3ec"]), draw: petal }));
+      },
+    };
+  },
+
   /* bubble pop with confetti */
   candy(box) {
     const colors = ["#ff77a8", "#ffe066", "#35d0ff", "#ffffff"];
