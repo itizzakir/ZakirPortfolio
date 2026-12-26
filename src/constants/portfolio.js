@@ -93,6 +93,7 @@ export const experience = {
 export const projects = [
   {
     name: "WorkBridge",
+    image: "/projects/workbridge.webp",
     title: "HR Management System",
     tech: ["React.js", "Spring Boot", "MySQL", "Tailwind CSS"],
     github: "https://github.com/itizzakir/HRManagementSystem",
@@ -111,6 +112,7 @@ export const projects = [
   },
   {
     name: "QuickEats",
+    image: "/projects/quickeats.webp",
     title: "Food Delivery Application",
     tech: ["Java", "Spring Boot", "React.js", "MySQL"],
     github: "https://github.com/ankulsingh221/Food-Delivery-App",
@@ -129,6 +131,7 @@ export const projects = [
   },
   {
     name: "WanderWise",
+    image: "/projects/wanderwise.webp",
     title: "Travel Planner",
     tech: ["React.js", "Spring Boot", "MySQL", "Tailwind CSS"],
     github: "https://github.com/sharvari25-hash/Travel-Planner",
@@ -147,6 +150,7 @@ export const projects = [
   },
   {
     name: "EmPower",
+    image: "/projects/empower.webp",
     title: "Employee Management System",
     tech: ["React.js", "Spring Boot", "Spring Data JPA", "MySQL", "Tailwind CSS", "PDF Generation"],
     github: "https://github.com/itizzakir/EmployeeManagementSystem",
@@ -165,6 +169,7 @@ export const projects = [
   },
   {
     name: "Velora",
+    image: "/projects/velora.webp",
     title: "E-Commerce Platform",
     tech: ["React.js", "Spring Boot", "Spring Security", "JWT", "MySQL", "Tailwind CSS"],
     github: "https://github.com/itizzakir/ECommerceApplication",
