@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { personal } from "../constants/portfolio";
 import { sendContactMessage } from "../services/email";
 import { gsap, useGSAP, SplitText, MOTION, scrollToId } from "../lib/motion";
+import { Signature } from "./ui/Signature";
 import { Magnetic } from "./ui/Magnetic";
 import { Lamp, Meteors } from "./ui/Effects";
 
@@ -97,6 +98,7 @@ export function Contact() {
             <p className="form-note" role="status">{notes[status]}</p>
           </form>
         </div>
+        <Signature />
         <footer>
           <a href={personal.github} target="_blank" rel="noreferrer">GitHub</a>
           <a href={personal.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
