@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import { isIntroDone, onIntroDone } from "../../lib/intro";
 import { themeColors } from "../../lib/theme";
 
 /* Full-bleed flowing light, drawn by one small fragment shader (no 3D library). */
@@ -81,7 +82,7 @@ export function Aurora() {
       gl.uniform1f(uT, ms / 1000 + 12);
       gl.uniform2f(uMouse, mouse[0], mouse[1]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      raf = !reduced && visible ? requestAnimationFrame(draw) : 0;
+      raf = !reduced && visible && isIntroDone() ? requestAnimationFrame(draw) : 0;
     };
     const move = (e) => {
       target[0] = e.clientX / window.innerWidth;
@@ -98,10 +99,14 @@ export function Aurora() {
     recolor();
     window.addEventListener("themechange", recolor);
     ro.observe(canvas);
+    const off = onIntroDone(() => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    });
     io.observe(canvas);
     window.addEventListener("pointermove", move);
     return () => {
       cancelAnimationFrame(raf);
+      off();
       window.removeEventListener("themechange", recolor);
       io.disconnect();
       ro.disconnect();
