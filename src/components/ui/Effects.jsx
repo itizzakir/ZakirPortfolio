@@ -1,15 +1,7 @@
 /* Effects in the style of Aceternity UI, rebuilt in plain CSS and SVG (no Tailwind needed). */
 
-export function Spotlight() {
-  return (
-    <div className="spotlight" aria-hidden="true">
-      <i /><i />
-    </div>
-  );
-}
-
-const beams = Array.from({ length: 14 }, (_, i) => {
-  const y = i * 46 - 160;
+const beams = Array.from({ length: 8 }, (_, i) => {
+  const y = i * 84 - 160;
   return `M-100 ${y} C 260 ${y + 40}, 420 ${y + 360}, 760 ${y + 380} S 1220 ${y + 520}, 1540 ${y + 640}`;
 });
 

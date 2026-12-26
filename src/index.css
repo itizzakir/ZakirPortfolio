@@ -285,19 +285,12 @@ footer { padding-bottom: 3.5rem; }
 .fx-running::view-transition-group(fx) { animation: none; z-index: 10; }
 
 /* Aceternity-style effects (src/components/ui/Effects.jsx) */
-.spotlight, .beams, .meteors, .lamp { position: absolute; pointer-events: none; }
-.spotlight { inset: 0; z-index: -1; overflow: hidden; }
-.spotlight i { position: absolute; top: -30%; left: -10%; width: 38vw; height: 130%; transform-origin: top center; filter: blur(40px); opacity: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 55%, transparent), transparent 80%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); animation: spot-in 2.4s ease 1.6s forwards, sway 9s ease-in-out 1.6s infinite alternate; }
-.spotlight i:last-child { left: auto; right: -10%; background: linear-gradient(180deg, color-mix(in srgb, var(--coral) 70%, transparent), transparent 80%); animation-direction: normal, alternate-reverse; }
-@keyframes spot-in { to { opacity: .55; } }
-@keyframes sway { from { transform: rotate(-38deg); } to { transform: rotate(-8deg); } }
-.spotlight i:last-child { animation-name: spot-in, sway-right; }
-@keyframes sway-right { from { transform: rotate(38deg); } to { transform: rotate(8deg); } }
-
+.beams, .meteors, .lamp { position: absolute; pointer-events: none; }
 @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .case-body::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none; z-index: 2;
   background: radial-gradient(260px circle at var(--px, -50%) var(--py, -50%), #fff, transparent 70%), conic-gradient(from var(--spin), transparent 0 55%, var(--coral), var(--hi), var(--lilac), transparent 95%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin-border 4s linear infinite; }
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.case-body.lit::before { animation: spin-border 4s linear infinite; }
 .tone-coral::before, .tone-lilac::before, .tone-paper::before { background: radial-gradient(260px circle at var(--px, -50%) var(--py, -50%), #fff, transparent 70%), conic-gradient(from var(--spin), transparent 0 55%, #3d5bff, #ff2fa8, #12051f, transparent 95%); }
 @keyframes spin-border { to { --spin: 360deg; } }
 @media (hover: hover) and (min-width: 900px) {
@@ -324,18 +317,18 @@ footer { padding-bottom: 3.5rem; }
 .lamp-left, .lamp-right { width: 40vw; height: 18rem; }
 .lamp-left { translate: -100% 0; transform-origin: right; background: conic-gradient(from 90deg at 100% 0, color-mix(in srgb, var(--cobalt) 90%, transparent), transparent 22%); }
 .lamp-right { transform-origin: left; background: conic-gradient(from 270deg at 0 0, transparent 78%, color-mix(in srgb, var(--cobalt) 90%, transparent)); }
-.lamp-glow { width: 30vw; height: 8rem; margin-top: -4rem; translate: -50% 0; border-radius: 50%; background: var(--cobalt); filter: blur(60px); opacity: .7; }
+.lamp-glow { width: 44vw; height: 14rem; margin-top: -7rem; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, var(--cobalt), transparent); opacity: .9; }
 .lamp-line { width: 62vw; height: 2px; translate: -50% 0; background: linear-gradient(90deg, transparent, var(--lilac), #fff, var(--lilac), transparent); box-shadow: 0 0 24px 4px color-mix(in srgb, var(--cobalt) 80%, transparent); }
 @keyframes lamp-open { from { scale: .25 1; opacity: 0; } }
 
-.fx-running .spotlight i, .fx-running .beam, .fx-running .meteors i, .fx-running .case-body::before { animation-play-state: paused; }
+.fx-running .beam, .fx-running .meteors i, .fx-running .case-body::before { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .spotlight i, .beam, .meteors i, .case-body::before, .lamp i { animation: none; }
+  .beam, .meteors i, .case-body::before, .lamp i { animation: none; }
   .meteors, .beam { display: none; }
 }
 
 /* React Bits-style effects (src/components/ui/Playful.jsx) */
-.playful { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 55; pointer-events: none; }
+.playful { will-change: transform; position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 55; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .hero-name { animation: glitch 5s steps(1) 4s infinite; }
 }
@@ -347,3 +340,5 @@ footer { padding-bottom: 3.5rem; }
   7% { text-shadow: .03em 0 #ff2fa8, -.03em 0 #21e6ff; }
 }
 .fx-running .hero-name { animation-play-state: paused; }
+/* nothing animates while its section is off screen (see Playful.jsx) */
+.offscreen *, .offscreen *::before, .offscreen *::after { animation-play-state: paused !important; }

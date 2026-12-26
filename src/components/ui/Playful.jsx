@@ -13,6 +13,22 @@ export function Playful() {
     const g = canvas.getContext("2d");
     const fine = window.matchMedia("(pointer: fine)").matches;
     const bits = [];
+    const dots = new Map();
+    // one soft dot per colour, drawn once and reused
+    const dot = (c) => {
+      if (!dots.has(c)) {
+        const d = document.createElement("canvas");
+        d.width = d.height = 64;
+        const x = d.getContext("2d");
+        const grad = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, c);
+        grad.addColorStop(1, `${c}00`);
+        x.fillStyle = grad;
+        x.fillRect(0, 0, 64, 64);
+        dots.set(c, d);
+      }
+      return dots.get(c);
+    };
     let raf = 0;
     let last = 0;
     let prev = null;
@@ -51,18 +67,18 @@ export function Playful() {
           g.lineTo(b.x - b.vx * 0.07 * b.life, b.y - b.vy * 0.07 * b.life);
           g.stroke();
         } else {
-          g.globalAlpha = b.life * 0.45;
-          g.fillStyle = b.color;
-          g.beginPath();
-          g.arc(b.x, b.y, b.size * (1.6 - b.life), 0, TAU);
-          g.fill();
+          const r = b.size * (2.2 - b.life);
+          g.globalAlpha = b.life * 0.5;
+          g.drawImage(dot(b.color), b.x - r, b.y - r, r * 2, r * 2);
         }
       }
       g.globalAlpha = 1;
       raf = bits.length ? requestAnimationFrame(draw) : 0;
+      if (!raf) canvas.style.display = "none";
     };
     const wake = () => {
       if (!raf) {
+        canvas.style.display = "";
         last = performance.now();
         raf = requestAnimationFrame(draw);
       }
@@ -106,12 +122,23 @@ export function Playful() {
       });
     }, 600);
 
+    // pause effects that are out of view, and light the card nearest the middle
+    const view = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("offscreen", !e.isIntersecting)));
+    const lit = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("lit", e.isIntersecting)), { threshold: 0.6 });
+    const watch = setTimeout(() => {
+      document.querySelectorAll("main section").forEach((s) => view.observe(s));
+      document.querySelectorAll(".case-body").forEach((c) => lit.observe(c));
+    }, 600);
+
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
     return () => {
       clearTimeout(timer);
+      clearTimeout(watch);
+      view.disconnect();
+      lit.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", down);
@@ -119,5 +146,5 @@ export function Playful() {
     };
   }, []);
 
-  return <canvas ref={ref} className="playful" aria-hidden="true" />;
+  return <canvas ref={ref} className="playful" style={{ display: "none" }} aria-hidden="true" />;
 }
