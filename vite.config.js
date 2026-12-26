@@ -16,6 +16,8 @@ export default defineConfig({
           if (!id.includes('node_modules')) return undefined
           const normalizedId = id.replaceAll('\\', '/')
           if (normalizedId.includes('/gsap/') || normalizedId.includes('/@gsap/') || normalizedId.includes('/lenis/')) return 'animation'
+          if (normalizedId.includes('/three/')) return 'three'
+          if (normalizedId.includes('/matter-js/')) return 'physics'
           if (
             normalizedId.includes('/react/') ||
             normalizedId.includes('/react-dom/') ||

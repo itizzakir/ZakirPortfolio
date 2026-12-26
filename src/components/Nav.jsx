@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { gsap, useGSAP, ScrollTrigger, scrollToId } from "../lib/motion";
+import { gsap, useGSAP, ScrollTrigger, scrollToId, scramble } from "../lib/motion";
 import { Magnetic } from "./ui/Magnetic";
 
 const links = [
@@ -41,7 +41,7 @@ export function Nav() {
       <nav aria-label="Main">
         {links.map(([label, id]) => (
           <Magnetic key={id}>
-            <button type="button" className={`nav-link nav-${id}`} onClick={() => go(id)}>{label}</button>
+            <button type="button" className={`nav-link nav-${id}`} onClick={() => go(id)} onPointerEnter={(e) => scramble(e.currentTarget)} aria-label={label}>{label}</button>
           </Magnetic>
         ))}
       </nav>
