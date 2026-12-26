@@ -3,6 +3,7 @@ import { personal } from "../constants/portfolio";
 import { sendContactMessage } from "../services/email";
 import { gsap, useGSAP, SplitText, MOTION, scrollToId } from "../lib/motion";
 import { Signature } from "./ui/Signature";
+import { confetti } from "../lib/confetti";
 import { Magnetic } from "./ui/Magnetic";
 import { Lamp, Meteors } from "./ui/Effects";
 
@@ -24,10 +25,11 @@ export function Contact() {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         const split = SplitText.create(".contact h2", { type: "words,chars", mask: "chars" });
+        // the page above lifts like a curtain and uncovers this section
         gsap.fromTo(
-          ref.current,
-          { clipPath: "circle(8% at 50% 0%)" },
-          { clipPath: "circle(150% at 50% 0%)", ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 15%", scrub: true } },
+          ".contact > .wrap",
+          { y: () => -window.innerHeight * 0.35 },
+          { y: 0, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true } },
         );
         gsap.from(split.chars, { yPercent: 110, stagger: 0.02, scrollTrigger: { trigger: ".contact h2", start: "top 85%" } });
       });
@@ -42,7 +44,10 @@ export function Contact() {
     try {
       const result = await sendContactMessage(values);
       setStatus(result.fallback ? "fallback" : "success");
-      if (!result.fallback) setValues(empty);
+      if (!result.fallback) {
+        setValues(empty);
+        confetti(ref.current.querySelector("button[type=submit]"));
+      }
     } catch (error) {
       console.error(error);
       setStatus("error");
