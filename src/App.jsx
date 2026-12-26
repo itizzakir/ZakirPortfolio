@@ -1,4 +1,3 @@
-import { PaperPlane } from "./components/ui/PaperPlane";
 import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import Lenis from "lenis";
@@ -35,7 +34,6 @@ export default function App() {
     <ErrorBoundary>
       <Seo />
       <Cursor />
-      <PaperPlane />
       <Playful />
       <Nav />
       <ThemeDock />

@@ -340,10 +340,9 @@ footer { padding-bottom: 3.5rem; }
 /* nothing animates while its section is off screen (see Playful.jsx) */
 .offscreen *, .offscreen *::before, .offscreen *::after { animation-play-state: paused !important; }
 
-/* Smooth motion: signature, paper plane, screenshot zoom */
+/* Smooth motion: signature, screenshot zoom */
 .signature { display: block; width: min(100%, 30rem); margin: 4rem auto 1rem; overflow: visible; }
 .signature path { fill: var(--paper); stroke: var(--coral); stroke-width: 22; }
-.paper-plane { position: fixed; top: 0; left: 0; width: 30px; height: 30px; z-index: 40; pointer-events: none; visibility: hidden; will-change: transform; }
 .shot { cursor: zoom-in; }
 .zoom { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 1rem; background: transparent; color: var(--paper); overflow: hidden; }
 .zoom[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; }
