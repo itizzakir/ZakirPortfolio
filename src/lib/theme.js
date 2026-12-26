@@ -7,6 +7,10 @@ export const THEMES = [
   { id: "matrix", name: "Matrix" },
   { id: "lava", name: "Lava" },
   { id: "candy", name: "Candy" },
+  { id: "gold", name: "Black Gold" },
+  { id: "holo", name: "Hologram" },
+  { id: "ocean", name: "Deep Sea" },
+  { id: "sakura", name: "Sakura" },
 ];
 
 export function readTheme() {

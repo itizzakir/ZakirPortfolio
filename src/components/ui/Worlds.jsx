@@ -11,6 +11,10 @@ export function HeroWorld() {
       <div className="w-grid"><i /></div>
       <div className="w-scan"><i /></div>
       <div className="w-blobs"><i /><i /><i /><i /></div>
+      <div className="w-deco"><i /><i /></div>
+      <div className="w-prism"><i /><i /></div>
+      <div className="w-rays"><i /><i /><i /><i /></div>
+      <div className="w-moon"><i /></div>
     </div>
   );
 }
@@ -100,6 +104,83 @@ const kinds = {
     },
   },
 };
+
+Object.assign(kinds, {
+  gold: {
+    count: 55,
+    make: (w, h) => ({ x: rand(0, w), y: rand(0, h), r: rand(2, 7), v: rand(4, 18), a: rand(0, 6.28) }),
+    draw(c, p, dt, w, h, col) {
+      p.y += p.v * dt;
+      p.a += dt * 2.2;
+      if (p.y > h + 10) Object.assign(p, { y: -10, x: rand(0, w) });
+      const s = p.r * Math.abs(Math.sin(p.a));
+      c.fillStyle = col[0];
+      c.globalAlpha = 0.8;
+      c.beginPath();
+      // a four-point glint
+      c.moveTo(p.x, p.y - s * 1.8);
+      c.quadraticCurveTo(p.x, p.y, p.x + s * 1.8, p.y);
+      c.quadraticCurveTo(p.x, p.y, p.x, p.y + s * 1.8);
+      c.quadraticCurveTo(p.x, p.y, p.x - s * 1.8, p.y);
+      c.quadraticCurveTo(p.x, p.y, p.x, p.y - s * 1.8);
+      c.fill();
+    },
+  },
+  holo: {
+    count: 20,
+    make: (w, h) => ({ x: rand(0, w), y: rand(0, h), r: rand(10, 34), v: rand(8, 26), a: rand(0, 6.28), hue: rand(0, 360) }),
+    draw(c, p, dt, w, h) {
+      p.y -= p.v * dt;
+      p.a += dt * 0.6;
+      p.hue = (p.hue + dt * 60) % 360;
+      if (p.y < -40) Object.assign(p, { y: h + 40, x: rand(0, w) });
+      c.strokeStyle = `hsl(${p.hue},95%,62%)`;
+      c.globalAlpha = 0.5;
+      c.beginPath();
+      for (let i = 0; i <= 6; i++) c.lineTo(p.x + Math.cos(p.a + i * 1.047) * p.r, p.y + Math.sin(p.a + i * 1.047) * p.r * 0.85);
+      c.stroke();
+    },
+  },
+  ocean: {
+    count: 34,
+    make: (w, h, i) => ({ jelly: i < 6, x: rand(0, w), y: rand(0, h), r: i < 6 ? rand(16, 30) : rand(2, 5), v: rand(14, 40), a: rand(0, 6.28) }),
+    draw(c, p, dt, w, h, col) {
+      p.a += dt * 2;
+      p.y -= p.v * dt * (p.jelly ? 0.6 + Math.max(0, Math.sin(p.a)) : 1);
+      if (p.y < -80) Object.assign(p, { y: h + 60, x: rand(0, w) });
+      c.strokeStyle = col[p.jelly ? 0 : 2];
+      c.globalAlpha = p.jelly ? 0.42 : 0.3;
+      c.beginPath();
+      if (!p.jelly) c.arc(p.x, p.y, p.r, 0, 6.29);
+      else {
+        const wide = p.r * (1 + Math.sin(p.a) * 0.14);
+        c.ellipse(p.x, p.y, wide, p.r * 0.8, 0, Math.PI, 0);
+        c.quadraticCurveTo(p.x, p.y - p.r * 0.25, p.x - wide, p.y);
+        for (let t = -2; t <= 2; t++) {
+          const x = p.x + (t * wide) / 2.6;
+          c.moveTo(x, p.y);
+          c.bezierCurveTo(x + Math.sin(p.a + t) * 9, p.y + p.r * 0.7, x - Math.sin(p.a + t) * 9, p.y + p.r * 1.3, x + Math.sin(p.a + t) * 5, p.y + p.r * 2);
+        }
+      }
+      c.stroke();
+    },
+  },
+  sakura: {
+    count: 34,
+    make: (w, h) => ({ x: rand(0, w), y: rand(0, h), r: rand(5, 11), v: rand(24, 60), a: rand(0, 6.28) }),
+    draw(c, p, dt, w, h, col) {
+      p.a += dt * 1.6;
+      p.y += p.v * dt;
+      p.x += (Math.sin(p.a) * 30 - 14) * dt;
+      if (p.y > h + 20) Object.assign(p, { y: -20, x: rand(0, w + 120) });
+      c.fillStyle = col[0];
+      c.globalAlpha = 0.65;
+      c.beginPath();
+      c.ellipse(p.x, p.y, p.r, p.r * (0.25 + 0.35 * Math.abs(Math.cos(p.a))), p.a, 0, 6.29);
+      c.fill();
+    },
+  },
+});
 
 /* One canvas over the whole page for the theme's weather: warp stars, neon triangles,
    code rain, embers or bubbles. Drawn at half size, 30 times a second. */
