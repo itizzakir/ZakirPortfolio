@@ -133,8 +133,8 @@ export default function Particles() {
       next = gsap.delayedCall(5, morph);
     };
     if (!reduced) {
-      gsap.to(uniforms.uMix, { value: 1, duration: 2.8, delay: 2.4, ease: "power2.inOut" });
-      next = gsap.delayedCall(7, morph);
+      gsap.to(uniforms.uMix, { value: 1, duration: 2.4, delay: 0.1, ease: "power2.inOut" });
+      next = gsap.delayedCall(5, morph);
     }
 
     const resize = () => {
