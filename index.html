@@ -32,6 +32,13 @@
     <link rel="preconnect" href="https://github.com" />
     <link rel="preconnect" href="https://avatars.githubusercontent.com" />
     <style>html { background: #070b1f; }</style>
+    <script>
+      try {
+        const d = document.documentElement.dataset;
+        d.theme = localStorage.getItem("zh-theme") || "cobalt";
+        d.mode = localStorage.getItem("zh-mode") || "dark";
+      } catch {}
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Md Zakir Hussain | Full Stack Java Developer</title>
   </head>

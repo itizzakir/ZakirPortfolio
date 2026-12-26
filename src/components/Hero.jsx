@@ -14,7 +14,7 @@ export function Hero() {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         const split = SplitText.create(".hero-line", { type: "chars", mask: "chars" });
-        const delay = document.querySelector(".loader") ? 1.7 : 0.1;
+        const delay = document.querySelector(".intro") ? 2.6 : 0.1;
         gsap
           .timeline({ delay })
           .from(split.chars, { yPercent: 115, rotate: 6, stagger: 0.035, duration: 1.3 })

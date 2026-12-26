@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { gsap } from "../../lib/motion";
+import { readTheme, themeColors } from "../../lib/theme";
 
 /* Thousands of points that rebuild themselves into a new shape every few seconds
    and scatter away from the pointer. */
@@ -25,10 +26,10 @@ void main(){
   vSeed = seed;
 }`;
 const fragment = `
-precision mediump float; varying float vSeed;
+precision mediump float; uniform vec3 uA, uB, uC; varying float vSeed;
 void main(){
   float a = smoothstep(.5, .1, length(gl_PointCoord - .5));
-  vec3 c = vSeed < .6 ? vec3(.93,.94,1.) : vSeed < .83 ? vec3(.73,.65,1.) : vec3(1.,.54,.36);
+  vec3 c = vSeed < .55 ? uA : vSeed < .8 ? uB : uC;
   gl_FragColor = vec4(c, a * .9);
 }`;
 
@@ -96,6 +97,9 @@ export default function Particles() {
       uTime: { value: 0 },
       uSize: { value: (small ? 2.6 : 3) * renderer.getPixelRatio() },
       uMouse: { value: new THREE.Vector2(99, 99) },
+      uA: { value: new THREE.Vector3() },
+      uB: { value: new THREE.Vector3() },
+      uC: { value: new THREE.Vector3() },
     };
     const material = new THREE.ShaderMaterial({
       uniforms, vertexShader: vertex, fragmentShader: fragment,
@@ -104,6 +108,18 @@ export default function Particles() {
     const points = new THREE.Points(geo, material);
     points.frustumCulled = false;
     scene.add(points);
+
+    const recolor = () => {
+      const [fg, b, c] = themeColors("--paper", "--coral", "--lilac");
+      uniforms.uA.value.set(...fg);
+      uniforms.uB.value.set(...c);
+      uniforms.uC.value.set(...b);
+      // Additive glow disappears on a light background.
+      material.blending = readTheme().mode === "light" ? THREE.NormalBlending : THREE.AdditiveBlending;
+      renderer.render(scene, camera);
+    };
+    recolor();
+    window.addEventListener("themechange", recolor);
 
     let index = 0;
     let next;
@@ -117,8 +133,8 @@ export default function Particles() {
       next = gsap.delayedCall(5, morph);
     };
     if (!reduced) {
-      gsap.to(uniforms.uMix, { value: 1, duration: 2.8, delay: 1.2, ease: "power2.inOut" });
-      next = gsap.delayedCall(6, morph);
+      gsap.to(uniforms.uMix, { value: 1, duration: 2.8, delay: 2.4, ease: "power2.inOut" });
+      next = gsap.delayedCall(7, morph);
     }
 
     const resize = () => {
@@ -162,6 +178,7 @@ export default function Particles() {
     }
     return () => {
       next?.kill();
+      window.removeEventListener("themechange", recolor);
       gsap.killTweensOf(uniforms.uMix);
       gsap.ticker.remove(tick);
       window.removeEventListener("pointermove", move);
