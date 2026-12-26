@@ -1,47 +1,8 @@
-# Md Zakir Hussain | Futuristic Developer Portfolio
-
-A cinematic, premium full-stack developer portfolio for **Md Zakir Hussain**, built with React, Vite, Tailwind CSS, Framer Motion, GSAP, React Three Fiber, tsParticles, Swiper, React Tilt, Shadcn-style UI primitives, Lenis smooth scrolling, and EmailJS.
+# Md Zakir Hussain | Developer Portfolio
 
 ## Overview
 
-This portfolio presents Md Zakir Hussain as a **Full Stack Java Developer** from Hyderabad, Telangana, India. It includes a fullscreen 3D hero, animated profile treatment, particle systems, cinematic transitions, glowing timelines, interactive project cards, tech stack marquee, EmailJS contact form, command palette, custom cursor, scroll progress, theme switcher, ambient audio toggle, SEO metadata, and deployment-ready configuration.
-
-## Tech Stack
-
-- React.js + Vite
-- Tailwind CSS
-- Framer Motion
-- GSAP + ScrollTrigger
-- React Three Fiber / Three.js / Drei
-- Shadcn-style reusable UI primitives
-- Lucide React
-- Lenis smooth scrolling
-- Swiper.js
-- React Parallax Tilt
-- EmailJS
-- tsParticles / react-tsparticles
-- React Router DOM
-
-## Folder Structure
-
-```text
-src/
-  animations/
-  assets/
-  components/
-    effects/
-    layout/
-    sections/
-    seo/
-    shared/
-    three/
-    ui/
-  constants/
-  hooks/
-  pages/
-  services/
-  utils/
-```
+Portfolio of Md Zakir Hussain, a Full Stack Java Developer. Built with React, Vite, GSAP (ScrollTrigger, SplitText), Lenis smooth scrolling, a small WebGL shader and EmailJS. Content lives in `src/constants/portfolio.js`.
 
 ## Getting Started
 
