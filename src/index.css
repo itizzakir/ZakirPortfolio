@@ -270,9 +270,6 @@ footer span { margin-left: auto; color: var(--muted); }
 @keyframes pop { from { opacity: 0; scale: .7; } }
 @media (prefers-reduced-motion: reduce) { .dock-themes i, .dock-panel { animation: none; } }
 
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { animation: reveal .8s cubic-bezier(.7, 0, .2, 1); }
-@keyframes reveal { from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path: circle(150vmax at var(--vt-x) var(--vt-y)); } }
 footer { padding-bottom: 3.5rem; }
 
 @media (max-width: 899px) { .shot { transform: none; } }
@@ -280,8 +277,9 @@ footer { padding-bottom: 3.5rem; }
 .shot, .shot:hover { text-decoration: none; }
 @media (max-width: 899px) { .case-art { display: contents; } .shot { order: -1; } }
 
-/* dark/light fire transition (src/lib/fire.js) */
-.fire-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; pointer-events: none; view-transition-name: fire; }
-.burning::view-transition-new(root) { animation: none; clip-path: circle(0); }
-.burning::view-transition-old(fire), .burning::view-transition-new(fire) { animation: none; mix-blend-mode: normal; }
-.burning::view-transition-group(fire) { animation: none; z-index: 10; }
+/* theme transitions (src/lib/fx.js) */
+.fx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; pointer-events: none; view-transition-name: fx; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.fx-running::view-transition-new(root) { clip-path: circle(0); }
+.fx-running::view-transition-old(fx), .fx-running::view-transition-new(fx) { animation: none; mix-blend-mode: normal; }
+.fx-running::view-transition-group(fx) { animation: none; z-index: 10; }

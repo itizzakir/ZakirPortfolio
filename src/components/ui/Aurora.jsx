@@ -62,10 +62,12 @@ export function Aurora() {
     const mouse = [0.5, 0.5];
     let raf = 0;
     let visible = true;
+    let dirty = true;
 
     const uColors = ["base", "c1", "c2", "c3"].map((n) => gl.getUniformLocation(prog, n));
     const recolor = () => {
       themeColors("--ink", "--cobalt", "--lilac", "--coral").forEach((c, i) => gl.uniform3f(uColors[i], ...c));
+      dirty = true;
       if (!raf) raf = requestAnimationFrame(draw);
     };
 
@@ -81,7 +83,9 @@ export function Aurora() {
       mouse[1] += (target[1] - mouse[1]) * 0.04;
       gl.uniform1f(uT, ms / 1000 + 12);
       gl.uniform2f(uMouse, mouse[0], mouse[1]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // one frame for the new colours, then rest while a theme effect runs
+      if (dirty || !document.documentElement.classList.contains("fx-running")) gl.drawArrays(gl.TRIANGLES, 0, 3);
+      dirty = false;
       raf = !reduced && visible && isIntroDone() ? requestAnimationFrame(draw) : 0;
     };
     const move = (e) => {
