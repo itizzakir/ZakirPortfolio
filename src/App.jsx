@@ -14,7 +14,7 @@ import { NotFound } from "./pages/NotFound";
 export default function App() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95 });
+    const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95 });
     setLenis(lenis);
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time) => lenis.raf(time * 1000);

@@ -122,12 +122,10 @@ export function Playful() {
       });
     }, 600);
 
-    // pause effects that are out of view, and light the card nearest the middle
+    // pause effects that are out of view
     const view = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("offscreen", !e.isIntersecting)));
-    const lit = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("lit", e.isIntersecting)), { threshold: 0.6 });
     const watch = setTimeout(() => {
       document.querySelectorAll("main section").forEach((s) => view.observe(s));
-      document.querySelectorAll(".case-body").forEach((c) => lit.observe(c));
     }, 600);
 
     resize();
@@ -138,7 +136,6 @@ export function Playful() {
       clearTimeout(timer);
       clearTimeout(watch);
       view.disconnect();
-      lit.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", down);

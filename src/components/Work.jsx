@@ -17,8 +17,6 @@ export function Work() {
         root.classList.add("is-horizontal");
         const track = root.querySelector(".cases");
         const distance = () => track.scrollWidth - track.parentElement.clientWidth;
-        const skew = gsap.quickTo(".case", "skewX", { duration: 0.5, ease: "power3" });
-        const settle = gsap.delayedCall(0.15, () => skew(0)).pause();
         const slide = gsap.to(track, {
           x: () => -distance(),
           ease: "none",
@@ -27,11 +25,9 @@ export function Work() {
             start: "top top",
             end: () => `+=${distance()}`,
             pin: true,
-            scrub: 0.8,
+            scrub: 0.4,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              skew(gsap.utils.clamp(-7, 7, self.getVelocity() / -350));
-              settle.restart(true);
               gsap.set(".work-meter i", { scaleX: self.progress });
             },
           },
@@ -52,7 +48,6 @@ export function Work() {
           });
         });
         return () => {
-          settle.kill();
           root.classList.remove("is-horizontal");
         };
       });
@@ -100,7 +95,7 @@ export function Work() {
                         <i /><i /><i />
                         <b>{new URL(p.live).host}</b>
                       </span>
-                      <img src={p.image} alt={`${p.name} home page`} width="1100" height="688" loading="lazy" decoding="async" />
+                      <img src={p.image} alt={`${p.name} home page`} width="1100" height="688" loading="eager" decoding="async" fetchPriority="low" />
                     </a>
                     <p>{p.preview.headline}</p>
                     <div className="chips">

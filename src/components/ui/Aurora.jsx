@@ -71,6 +71,7 @@ export function Aurora() {
     let raf = 0;
     let visible = true;
     let dirty = true;
+    let last = 0;
 
     const uColors = ["base", "c1", "c2", "c3"].map((n) => gl.getUniformLocation(prog, n));
     const recolor = () => {
@@ -80,9 +81,9 @@ export function Aurora() {
     };
 
     const resize = () => {
-      // Half resolution: the image is all soft gradients, so this is invisible and cheap.
-      canvas.width = Math.round(canvas.clientWidth * 0.5);
-      canvas.height = Math.round(canvas.clientHeight * 0.5);
+      // Low resolution: the image is all soft gradients, so this is invisible and cheap.
+      canvas.width = Math.round(canvas.clientWidth * 0.35);
+      canvas.height = Math.round(canvas.clientHeight * 0.35);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uRes, canvas.width, canvas.height);
     };
@@ -92,7 +93,11 @@ export function Aurora() {
       gl.uniform1f(uT, ms / 1000 + 12);
       gl.uniform2f(uMouse, mouse[0], mouse[1]);
       // one frame for the new colours, then rest while a theme effect runs
-      if (dirty || !document.documentElement.classList.contains("fx-running")) gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // the light drifts slowly, so 30 frames a second is enough
+      if (dirty || (ms - last > 30 && !document.documentElement.classList.contains("fx-running"))) {
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        last = ms;
+      }
       dirty = false;
       raf = !reduced && visible && isIntroDone() ? requestAnimationFrame(draw) : 0;
     };
