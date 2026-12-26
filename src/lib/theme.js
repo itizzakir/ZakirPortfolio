@@ -1,4 +1,5 @@
 import { flushSync } from "react-dom";
+import { burn } from "./fire";
 
 export const THEMES = [
   { id: "cobalt", name: "Cobalt" },
@@ -22,7 +23,7 @@ export function themeColors(...names) {
   });
 }
 
-/* Switches theme, revealing the new colours in a circle that grows from the click. */
+/* Switches theme: dark/light burns in from the click, a colour change grows as a circle. */
 export function applyTheme(next, event, after) {
   const root = document.documentElement;
   const commit = () => {
@@ -41,7 +42,14 @@ export function applyTheme(next, event, after) {
     commit();
     return;
   }
-  root.style.setProperty("--vt-x", `${event?.clientX || window.innerWidth - 40}px`);
-  root.style.setProperty("--vt-y", `${event?.clientY || window.innerHeight - 40}px`);
+  const x = event?.clientX || window.innerWidth - 40;
+  const y = event?.clientY || window.innerHeight - 40;
+  if (root.classList.contains("burning")) return;
+  if (next.mode !== readTheme().mode) {
+    burn(x, y, commit);
+    return;
+  }
+  root.style.setProperty("--vt-x", `${x}px`);
+  root.style.setProperty("--vt-y", `${y}px`);
   document.startViewTransition(commit);
 }
