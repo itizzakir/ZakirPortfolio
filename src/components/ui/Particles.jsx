@@ -162,7 +162,7 @@ export default function Particles() {
 
     let visible = true;
     const tick = (time) => {
-      if (!visible) return;
+      if (!visible || document.documentElement.classList.contains("fx-running")) return;
       uniforms.uTime.value = time;
       uniforms.uMouse.value.lerp(mouse, 0.12);
       points.rotation.y = Math.sin(time * 0.35) * 0.28;

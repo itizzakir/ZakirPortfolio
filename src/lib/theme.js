@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { burn } from "./fire";
+import { playEffect } from "./fx";
 
 export const THEMES = [
   { id: "cobalt", name: "Cobalt" },
@@ -23,9 +23,10 @@ export function themeColors(...names) {
   });
 }
 
-/* Switches theme: dark/light burns in from the click, a colour change grows as a circle. */
+/* Switches theme from the click: dark/light burns, each colour theme has its own effect. */
 export function applyTheme(next, event, after) {
   const root = document.documentElement;
+  const now = readTheme();
   const commit = () => {
     Object.assign(root.dataset, next);
     try {
@@ -37,6 +38,8 @@ export function applyTheme(next, event, after) {
     window.dispatchEvent(new Event("themechange"));
     if (after) flushSync(after);
   };
+  if (next.theme === now.theme && next.mode === now.mode) return;
+  if (root.classList.contains("fx-running")) return;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!document.startViewTransition || still) {
     commit();
@@ -44,12 +47,5 @@ export function applyTheme(next, event, after) {
   }
   const x = event?.clientX || window.innerWidth - 40;
   const y = event?.clientY || window.innerHeight - 40;
-  if (root.classList.contains("burning")) return;
-  if (next.mode !== readTheme().mode) {
-    burn(x, y, commit);
-    return;
-  }
-  root.style.setProperty("--vt-x", `${x}px`);
-  root.style.setProperty("--vt-y", `${y}px`);
-  document.startViewTransition(commit);
+  playEffect(next.mode !== now.mode ? "fire" : next.theme, x, y, commit);
 }
