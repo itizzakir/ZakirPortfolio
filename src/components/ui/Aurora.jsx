@@ -1,10 +1,13 @@
 import { useEffect, useRef } from "react";
 
+import { themeColors } from "../../lib/theme";
+
 /* Full-bleed flowing light, drawn by one small fragment shader (no 3D library). */
 const vertex = "attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }";
 const fragment = `
 precision mediump float;
 uniform vec2 res; uniform float t; uniform vec2 mouse;
+uniform vec3 base, c1, c2, c3;
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+1.),f.x), f.y); }
@@ -15,11 +18,10 @@ void main(){
   p += (mouse-.5)*.18;
   vec2 q = vec2(fbm(p*1.4+t*.05), fbm(p*1.4-t*.04+4.));
   float f = fbm(p*1.6 + 2.2*q + t*.03);
-  vec3 base = vec3(.027,.043,.122);
   vec3 col = base;
-  col = mix(col, vec3(.16,.27,.95), smoothstep(.34,.82,f));
-  col = mix(col, vec3(.66,.57,1.), smoothstep(.50,.95,q.x*f*1.55));
-  col = mix(col, vec3(1.,.52,.34), smoothstep(.56,.92,q.y*f*1.5)*.85);
+  col = mix(col, c1, smoothstep(.34,.82,f));
+  col = mix(col, c2, smoothstep(.50,.95,q.x*f*1.55));
+  col = mix(col, c3, smoothstep(.56,.92,q.y*f*1.5)*.85);
   col = mix(base, col, smoothstep(0.,.55,uv.y)*.95);
   col += (h(gl_FragCoord.xy+t)-.5)*.025;
   gl_FragColor = vec4(col,1.);
@@ -60,6 +62,12 @@ export function Aurora() {
     let raf = 0;
     let visible = true;
 
+    const uColors = ["base", "c1", "c2", "c3"].map((n) => gl.getUniformLocation(prog, n));
+    const recolor = () => {
+      themeColors("--ink", "--cobalt", "--lilac", "--coral").forEach((c, i) => gl.uniform3f(uColors[i], ...c));
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+
     const resize = () => {
       // Half resolution: the image is all soft gradients, so this is invisible and cheap.
       canvas.width = Math.round(canvas.clientWidth * 0.5);
@@ -87,11 +95,14 @@ export function Aurora() {
       resize();
       if (!raf) raf = requestAnimationFrame(draw);
     });
+    recolor();
+    window.addEventListener("themechange", recolor);
     ro.observe(canvas);
     io.observe(canvas);
     window.addEventListener("pointermove", move);
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("themechange", recolor);
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", move);

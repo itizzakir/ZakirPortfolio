@@ -5,6 +5,7 @@ import { gsap, ScrollTrigger, setLenis } from "./lib/motion";
 import { Seo } from "./components/seo/Seo";
 import { ErrorBoundary } from "./components/shared/ErrorBoundary";
 import { Cursor } from "./components/ui/Cursor";
+import { ThemeDock } from "./components/ui/ThemeDock";
 import { Nav } from "./components/Nav";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
@@ -34,6 +35,7 @@ export default function App() {
       <Seo />
       <Cursor />
       <Nav />
+      <ThemeDock />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="*" element={<NotFound />} />
