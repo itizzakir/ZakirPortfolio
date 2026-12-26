@@ -1,76 +1,123 @@
-import { useRef } from "react";
-import { gsap, useGSAP, DESKTOP } from "../lib/motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { gsap, ScrollTrigger, MOTION } from "../lib/motion";
 import { Toolbox } from "./Toolbox";
 
 const layers = [
-  { name: "Browser", does: "The user clicks. React renders and Axios sends the call.", log: "GET /api/employees", tools: ["React.js", "Redux", "React Router", "Axios", "Tailwind CSS"] },
-  { name: "Security", does: "The token is checked and the role decides what is allowed.", log: "JWT verified, role ADMIN", tools: ["Spring Security", "JWT", "RBAC"] },
-  { name: "Service", does: "Business rules run behind a clean REST API.", log: "EmployeeService.findAll()", tools: ["Java", "Spring Boot", "REST APIs"] },
-  { name: "Persistence", does: "Objects are mapped to tables without leaking into the API.", log: "repository.findAll()", tools: ["Spring Data JPA", "Hibernate ORM"] },
-  { name: "Database", does: "The rows come back and the response travels up again.", log: "200 OK", tools: ["MySQL", "SQL"] },
+  { name: "Browser", does: "The user clicks. React renders and Axios sends the call.", tools: ["React.js", "Redux", "React Router", "Axios", "Tailwind CSS"] },
+  { name: "Security", does: "The token is checked and the role decides what is allowed.", tools: ["Spring Security", "JWT", "RBAC"] },
+  { name: "Service", does: "Business rules run behind a clean REST API.", tools: ["Java", "Spring Boot", "REST APIs"] },
+  { name: "Persistence", does: "Objects are mapped to tables without leaking into the API.", tools: ["Spring Data JPA", "Hibernate ORM"] },
+  { name: "Database", does: "The rows come back and the response travels up again.", tools: ["MySQL", "SQL"] },
+];
+
+// Each scenario lists what every layer logs on the way in. The last entry is where the request turns back.
+const scenarios = [
+  {
+    label: "Admin lists employees", request: "GET /api/employees", status: "200 OK",
+    steps: ["Axios sends the call with a token", "JWT verified, role ADMIN", "EmployeeService.findAll()", "repository.findAll()", "2 rows selected"],
+    body: `[\n  { "id": 1, "name": "Asha", "dept": "QA" },\n  { "id": 2, "name": "Ravi", "dept": "Dev" }\n]`,
+  },
+  {
+    label: "No token", request: "GET /api/employees", status: "401 Unauthorized",
+    steps: ["Axios sends the call without a token", "No JWT found, request rejected"],
+    body: `{ "error": "Sign in first" }`,
+  },
+  {
+    label: "User tries to delete", request: "DELETE /api/employees/2", status: "403 Forbidden",
+    steps: ["Axios sends the call with a token", "JWT verified, role USER cannot delete"],
+    body: `{ "error": "Admins only" }`,
+  },
+  {
+    label: "Empty name", request: "POST /api/employees", status: "400 Bad Request",
+    steps: ["Axios sends an empty name", "JWT verified, role ADMIN", "Validation failed, nothing is saved"],
+    body: `{ "name": "must not be blank" }`,
+  },
 ];
 
 export function Lifecycle() {
   const ref = useRef(null);
+  const timeline = useRef(null);
+  const [pick, setPick] = useState(0);
+  const [at, setAt] = useState(-1);
+  const [lines, setLines] = useState([]);
+  const [done, setDone] = useState(false);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(DESKTOP, () => {
-        const root = ref.current;
-        root.classList.add("is-live");
-        const cards = gsap.utils.toArray(".layer");
-        const logs = gsap.utils.toArray(".console-line");
-        let active = -1;
-        const light = (i) => {
-          if (i === active) return;
-          active = i;
-          cards.forEach((c, n) => {
-            c.classList.toggle("is-on", n === i);
-            c.classList.toggle("is-done", n < i);
-          });
-          logs.forEach((l, n) => l.classList.toggle("is-on", n <= i));
-        };
-        light(0);
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: ".lifecycle-pin",
-              start: "top top",
-              end: "+=260%",
-              pin: true,
-              scrub: 0.8,
-              onUpdate: (self) => light(Math.min(layers.length - 1, Math.floor(self.progress * layers.length))),
-            },
-          })
-          .fromTo(".rail-fill", { scaleX: 0 }, { scaleX: 1, ease: "none" }, 0)
-          .fromTo(".packet", { left: "0%" }, { left: "100%", ease: "none" }, 0);
-        return () => root.classList.remove("is-live");
-      });
-    },
-    { scope: ref },
-  );
+  const send = useCallback((index) => {
+    const { request, steps, status } = scenarios[index];
+    const last = steps.length - 1;
+    const dot = ref.current.querySelector(".packet-run");
+    const x = (i) => i * 20 + 10;
+    const animate = window.matchMedia(MOTION).matches;
+    timeline.current?.kill();
+    setPick(index);
+    setDone(false);
+    setLines([request]);
+    setAt(-1);
+    const tl = gsap.timeline({ defaults: { duration: 0.45, ease: "power2.inOut" } });
+    tl.set(dot, { xPercent: x(0) });
+    steps.forEach((text, i) => {
+      tl.to(dot, { xPercent: x(i) }).call(() => {
+        setAt(i);
+        setLines((l) => [...l, text]);
+      }, null, ">").to({}, { duration: 0.3 });
+    });
+    tl.to(dot, { xPercent: x(0), duration: 0.2 + last * 0.15 }).call(() => {
+      setDone(true);
+      setLines((l) => [...l, status]);
+    });
+    timeline.current = tl;
+    if (!animate) tl.progress(1);
+  }, []);
+
+  // run the first request by itself once the section is on screen
+  useEffect(() => {
+    gsap.set(ref.current.querySelector(".packet-run"), { xPercent: 10 });
+    const st = ScrollTrigger.create({ trigger: ref.current.querySelector(".layers"), start: "top 75%", once: true, onEnter: () => send(0) });
+    return () => {
+      st.kill();
+      timeline.current?.kill();
+    };
+  }, [send]);
+
+  const { steps, status, body } = scenarios[pick];
+  const stop = steps.length - 1;
+  const failed = !status.startsWith("2");
+  const state = (i) => {
+    if (i === at && failed && i === stop) return " is-blocked";
+    if (i === at && !done) return " is-on";
+    return i <= at ? " is-done" : "";
+  };
 
   return (
     <section ref={ref} id="stack" className="lifecycle">
-      <div className="lifecycle-pin">
-        <div className="wrap">
-          <h2>Follow one request through my stack</h2>
-          <div className="rail" aria-hidden="true">
-            <span className="rail-fill" />
-            <span className="packet" />
-          </div>
-          <ol className="layers">
-            {layers.map((layer) => (
-              <li key={layer.name} className="layer">
-                <h3>{layer.name}</h3>
-                <p>{layer.does}</p>
-                <ul>{layer.tools.map((t) => <li key={t}>{t}</li>)}</ul>
-              </li>
-            ))}
+      <div className="lifecycle-play wrap">
+        <h2>Follow one request through my stack</h2>
+        <p className="play-hint">Pick a request and watch where it goes. This is a simulation.</p>
+        <div className="play-picks">
+          {scenarios.map((s, i) => (
+            <button key={s.label} type="button" className="play-pick" aria-pressed={i === pick} onClick={() => send(i)}>{s.label}</button>
+          ))}
+          <button type="button" className="btn btn-solid" onClick={() => send(pick)}>Send request</button>
+        </div>
+        <div className="rail" aria-hidden="true">
+          <span className="packet-run"><i className="packet" /></span>
+        </div>
+        <ol className="layers">
+          {layers.map((layer, i) => (
+            <li key={layer.name} className={`layer${state(i)}`}>
+              <h3>{layer.name}</h3>
+              <p>{layer.does}</p>
+              <ul>{layer.tools.map((t) => <li key={t}>{t}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+        <div className="play-out">
+          <ol className="console">
+            {lines.map((l, i) => <li key={i}>{l}</li>)}
           </ol>
-          <div className="console" aria-hidden="true">
-            {layers.map((l) => <span key={l.name} className="console-line">{l.log}</span>)}
+          <div className="response" aria-live="polite">
+            <strong className={done ? (failed ? "is-bad" : "is-good") : ""}>{done ? status : "Waiting for response"}</strong>
+            <pre>{done ? body : ""}</pre>
           </div>
         </div>
       </div>
