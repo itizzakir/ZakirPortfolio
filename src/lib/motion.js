@@ -15,6 +15,8 @@ export const setLenis = (instance) => {
   lenis = instance;
 };
 
+export const pauseScroll = (paused) => (paused ? lenis?.stop() : lenis?.start());
+
 export function scrollToId(id) {
   const target = document.getElementById(id);
   if (!target) return;

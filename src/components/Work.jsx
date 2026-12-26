@@ -1,13 +1,22 @@
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { projects } from "../constants/portfolio";
 import { gsap, useGSAP, ScrollTrigger, DESKTOP, scrollToY } from "../lib/motion";
 import { Magnetic } from "./ui/Magnetic";
 import { followPointer } from "../lib/pointer";
+import { ScreenZoom } from "./ui/ScreenZoom";
 
 const tones = ["cobalt", "coral", "lilac", "ink", "paper"];
 
 export function Work() {
   const ref = useRef(null);
+  const [zoom, setZoom] = useState(null);
+  const closeZoom = useCallback(() => setZoom(null), []);
+  const openZoom = (e, project) => {
+    // ctrl, cmd and shift clicks still open the demo in a new tab
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    setZoom({ project, source: e.currentTarget });
+  };
 
   useGSAP(
     () => {
@@ -90,7 +99,7 @@ export function Work() {
                     </div>
                   </div>
                   <div className="case-art">
-                    <a className="shot" href={p.live} target="_blank" rel="noreferrer" aria-label={`Open the ${p.name} live demo`}>
+                    <a className="shot" href={p.live} target="_blank" rel="noreferrer" aria-label={`Enlarge the ${p.name} screenshot`} onClick={(e) => openZoom(e, p)}>
                       <span className="shot-bar" aria-hidden="true">
                         <i /><i /><i />
                         <b>{new URL(p.live).host}</b>
@@ -109,6 +118,7 @@ export function Work() {
         </div>
         <span className="work-meter" aria-hidden="true"><i /></span>
       </div>
+      {zoom && <ScreenZoom {...zoom} onClose={closeZoom} />}
     </section>
   );
 }

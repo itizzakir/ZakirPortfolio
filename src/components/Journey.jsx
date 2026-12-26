@@ -14,6 +14,11 @@ export function Journey() {
           { scaleY: 0 },
           { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 70%", end: "bottom 70%", scrub: 0.5 } },
         );
+        gsap.fromTo(
+          ".timeline-track",
+          { yPercent: 0 },
+          { yPercent: 100, ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 70%", end: "bottom 70%", scrub: 0.5 } },
+        );
         gsap.utils.toArray(".stop").forEach((stop) => {
           gsap.from(stop.children, { y: 40, opacity: 0, stagger: 0.08, scrollTrigger: { trigger: stop, start: "top 80%" } });
         });
@@ -39,6 +44,7 @@ export function Journey() {
         </div>
         <div className="timeline">
           <span className="timeline-line" aria-hidden="true" />
+          <span className="timeline-track" aria-hidden="true"><i /></span>
           <article className="stop">
             <time>{experience.duration}</time>
             <h3>{experience.role}</h3>

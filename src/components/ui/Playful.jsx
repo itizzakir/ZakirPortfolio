@@ -1,6 +1,6 @@
-/* Effects in the style of React Bits: click sparks, a splash cursor trail and decrypting headings. */
+/* Effects in the style of React Bits: click sparks, a splash cursor trail and wavy headings. */
 import { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger, MOTION } from "../../lib/motion";
+import { gsap, ScrollTrigger, MOTION, SplitText } from "../../lib/motion";
 
 const TAU = Math.PI * 2;
 
@@ -110,14 +110,43 @@ export function Playful() {
     };
 
     // headings decrypt into place the first time they scroll into view
+    // heading letters ride a wave: once on arrival, then under the pointer
+    const undo = [];
     const timer = setTimeout(() => {
       document.querySelectorAll("main h2:not(.contact h2)").forEach((h) => {
-        const text = h.textContent;
-        ScrollTrigger.create({
+        const split = SplitText.create(h, { type: "words,chars" });
+        const lift = split.chars.map((c) => gsap.quickTo(c, "y", { duration: 0.45, ease: "power3" }));
+        const st = ScrollTrigger.create({
           trigger: h,
           start: "top 85%",
           once: true,
-          onEnter: () => gsap.to(h, { duration: 1.4, ease: "none", scrambleText: { text, chars: "01<>{}/#$%&", speed: 0.5 } }),
+          onEnter: () => gsap.to(split.chars, { keyframes: { y: [0, -18, 0] }, duration: 0.7, stagger: 0.03, ease: "sine.inOut" }),
+        });
+        let centres = [];
+        const enter = () => {
+          centres = split.chars.map((c) => {
+            const r = c.getBoundingClientRect();
+            return [r.left + r.width / 2 - h.getBoundingClientRect().left, r.top + r.height / 2 - h.getBoundingClientRect().top];
+          });
+        };
+        const ride = (e) => {
+          if (e.pointerType !== "mouse" || !centres.length) return;
+          const r = h.getBoundingClientRect();
+          centres.forEach(([x, y], i) => {
+            const d = Math.hypot(e.clientX - r.left - x, e.clientY - r.top - y);
+            lift[i](-22 * Math.exp(-(d * d) / 9000));
+          });
+        };
+        const rest = () => lift.forEach((to) => to(0));
+        h.addEventListener("pointerenter", enter);
+        h.addEventListener("pointermove", ride);
+        h.addEventListener("pointerleave", rest);
+        undo.push(() => {
+          st.kill();
+          h.removeEventListener("pointerenter", enter);
+          h.removeEventListener("pointermove", ride);
+          h.removeEventListener("pointerleave", rest);
+          split.revert();
         });
       });
     }, 600);
@@ -134,6 +163,7 @@ export function Playful() {
     window.addEventListener("pointermove", move);
     return () => {
       clearTimeout(timer);
+      undo.forEach((f) => f());
       clearTimeout(watch);
       view.disconnect();
       cancelAnimationFrame(raf);
