@@ -279,3 +279,9 @@ footer { padding-bottom: 3.5rem; }
 @media (min-width: 900px) and (max-height: 820px) { .case-art { gap: .75rem; } .shot { width: min(100%, 68vh); align-self: center; } }
 .shot, .shot:hover { text-decoration: none; }
 @media (max-width: 899px) { .case-art { display: contents; } .shot { order: -1; } }
+
+/* dark/light fire transition (src/lib/fire.js) */
+.fire-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; pointer-events: none; view-transition-name: fire; }
+.burning::view-transition-new(root) { animation: none; clip-path: circle(0); }
+.burning::view-transition-old(fire), .burning::view-transition-new(fire) { animation: none; mix-blend-mode: normal; }
+.burning::view-transition-group(fire) { animation: none; z-index: 10; }
