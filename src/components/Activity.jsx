@@ -77,7 +77,11 @@ export function Activity() {
           {data ? `${data.total.lastYear} contributions in the last year` : failed ? "The activity graph could not load right now." : "Loading contributions…"}
         </p>
         {failed ? null : (
-          <div className="heat" ref={scroller}>
+          <div className="heat">
+            <div className="heat-days" aria-hidden="true">
+              {["", "Mon", "", "Wed", "", "Fri", ""].map((name, i) => <span key={i}>{name}</span>)}
+            </div>
+            <div className="heat-scroll" ref={scroller}>
             <div className="heat-inner" style={{ "--weeks": weeks }}>
               <div className="heat-months" aria-hidden="true">
                 {data ? monthLabels(days, offset).map((m) => <span key={m.column} style={{ gridColumnStart: m.column }}>{m.name}</span>) : null}
@@ -92,6 +96,7 @@ export function Activity() {
                   />
                 ))}
               </div>
+            </div>
             </div>
           </div>
         )}
