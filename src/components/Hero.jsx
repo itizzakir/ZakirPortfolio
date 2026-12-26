@@ -4,6 +4,7 @@ import { gsap, useGSAP, SplitText, MOTION, scrollToId } from "../lib/motion";
 import { onIntroDone } from "../lib/intro";
 import { Aurora } from "./ui/Aurora";
 import { Magnetic } from "./ui/Magnetic";
+import { Spotlight } from "./ui/Effects";
 
 const Particles = lazy(() => import("./ui/Particles"));
 
@@ -46,6 +47,7 @@ export function Hero() {
   return (
     <section ref={ref} id="home" className="hero">
       <Aurora />
+      <Spotlight />
       {ready ? (
         <Suspense fallback={null}>
           <Particles />

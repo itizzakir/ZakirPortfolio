@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { certifications, education, experience } from "../constants/portfolio";
 import { gsap, useGSAP, MOTION } from "../lib/motion";
+import { Beams } from "./ui/Effects";
 
 export function Journey() {
   const ref = useRef(null);
@@ -23,6 +24,7 @@ export function Journey() {
 
   return (
     <section ref={ref} id="journey" className="section journey">
+      <Beams />
       <div className="wrap journey-grid">
         <div className="journey-head">
           <h2>Where I learned it</h2>

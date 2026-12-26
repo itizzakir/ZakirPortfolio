@@ -283,3 +283,53 @@ footer { padding-bottom: 3.5rem; }
 .fx-running::view-transition-new(root) { clip-path: circle(0); }
 .fx-running::view-transition-old(fx), .fx-running::view-transition-new(fx) { animation: none; mix-blend-mode: normal; }
 .fx-running::view-transition-group(fx) { animation: none; z-index: 10; }
+
+/* Aceternity-style effects (src/components/ui/Effects.jsx) */
+.spotlight, .beams, .meteors, .lamp { position: absolute; pointer-events: none; }
+.spotlight { inset: 0; z-index: -1; overflow: hidden; }
+.spotlight i { position: absolute; top: -30%; left: -10%; width: 38vw; height: 130%; transform-origin: top center; filter: blur(40px); opacity: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 55%, transparent), transparent 80%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); animation: spot-in 2.4s ease 1.6s forwards, sway 9s ease-in-out 1.6s infinite alternate; }
+.spotlight i:last-child { left: auto; right: -10%; background: linear-gradient(180deg, color-mix(in srgb, var(--coral) 70%, transparent), transparent 80%); animation-direction: normal, alternate-reverse; }
+@keyframes spot-in { to { opacity: .55; } }
+@keyframes sway { from { transform: rotate(-38deg); } to { transform: rotate(-8deg); } }
+.spotlight i:last-child { animation-name: spot-in, sway-right; }
+@keyframes sway-right { from { transform: rotate(38deg); } to { transform: rotate(8deg); } }
+
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.case-body::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none; z-index: 2;
+  background: radial-gradient(260px circle at var(--px, -50%) var(--py, -50%), #fff, transparent 70%), conic-gradient(from var(--spin), transparent 0 55%, var(--coral), var(--hi), var(--lilac), transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin-border 4s linear infinite; }
+.tone-coral::before, .tone-lilac::before, .tone-paper::before { background: radial-gradient(260px circle at var(--px, -50%) var(--py, -50%), #fff, transparent 70%), conic-gradient(from var(--spin), transparent 0 55%, #3d5bff, #ff2fa8, #12051f, transparent 95%); }
+@keyframes spin-border { to { --spin: 360deg; } }
+@media (hover: hover) and (min-width: 900px) {
+  .case-body:hover .shot { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.07); transition-duration: .15s; }
+}
+
+.journey { position: relative; isolation: isolate; }
+.beams { inset: 0; width: 100%; height: 100%; z-index: -1; fill: none; -webkit-mask: linear-gradient(transparent, #000 15% 85%, transparent); mask: linear-gradient(transparent, #000 15% 85%, transparent); }
+.beam-track { stroke: color-mix(in srgb, var(--paper) 9%, transparent); stroke-width: 1; }
+.beam { stroke: var(--cobalt); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 90 1000; animation: beam linear infinite; }
+.beam-1 { stroke: var(--coral); }
+.beam-2 { stroke: var(--lilac); }
+@keyframes beam { from { stroke-dashoffset: 1090; } to { stroke-dashoffset: 0; } }
+
+.contact { position: relative; isolation: isolate; overflow: hidden; }
+.meteors { inset: 0; z-index: -1; overflow: hidden; }
+.meteors i { position: absolute; top: -5%; width: 3px; height: 3px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--lilac) 80%, transparent); opacity: 0; animation: meteor linear infinite; }
+.meteors i::after { content: ""; position: absolute; top: 1px; left: 2px; width: 120px; height: 1px; background: linear-gradient(90deg, var(--lilac), transparent); transform-origin: left; }
+.meteors i::after { transform: rotate(-45deg); }
+@keyframes meteor { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-70vw, 70vw); opacity: 0; } }
+
+.lamp { top: 0; left: 0; right: 0; height: 24rem; z-index: -1; overflow: hidden; }
+.lamp i { position: absolute; top: 3rem; left: 50%; animation: lamp-open linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+.lamp-left, .lamp-right { width: 40vw; height: 18rem; }
+.lamp-left { translate: -100% 0; transform-origin: right; background: conic-gradient(from 90deg at 100% 0, color-mix(in srgb, var(--cobalt) 90%, transparent), transparent 22%); }
+.lamp-right { transform-origin: left; background: conic-gradient(from 270deg at 0 0, transparent 78%, color-mix(in srgb, var(--cobalt) 90%, transparent)); }
+.lamp-glow { width: 30vw; height: 8rem; margin-top: -4rem; translate: -50% 0; border-radius: 50%; background: var(--cobalt); filter: blur(60px); opacity: .7; }
+.lamp-line { width: 62vw; height: 2px; translate: -50% 0; background: linear-gradient(90deg, transparent, var(--lilac), #fff, var(--lilac), transparent); box-shadow: 0 0 24px 4px color-mix(in srgb, var(--cobalt) 80%, transparent); }
+@keyframes lamp-open { from { scale: .25 1; opacity: 0; } }
+
+.fx-running .spotlight i, .fx-running .beam, .fx-running .meteors i, .fx-running .case-body::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .spotlight i, .beam, .meteors i, .case-body::before, .lamp i { animation: none; }
+  .meteors, .beam { display: none; }
+}

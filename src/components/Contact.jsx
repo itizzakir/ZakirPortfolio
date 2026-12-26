@@ -3,6 +3,7 @@ import { personal } from "../constants/portfolio";
 import { sendContactMessage } from "../services/email";
 import { gsap, useGSAP, SplitText, MOTION, scrollToId } from "../lib/motion";
 import { Magnetic } from "./ui/Magnetic";
+import { Lamp, Meteors } from "./ui/Effects";
 
 const empty = { name: "", email: "", subject: "", message: "" };
 const notes = {
@@ -69,6 +70,8 @@ export function Contact() {
 
   return (
     <section ref={ref} id="contact" className="contact">
+      <Lamp />
+      <Meteors />
       <div className="wrap">
         <h2>Let’s build something</h2>
         <div className="contact-grid">

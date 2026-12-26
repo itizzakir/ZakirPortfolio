@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { projects } from "../constants/portfolio";
 import { gsap, useGSAP, ScrollTrigger, DESKTOP, scrollToY } from "../lib/motion";
 import { Magnetic } from "./ui/Magnetic";
+import { followPointer } from "../lib/pointer";
 
 const tones = ["cobalt", "coral", "lilac", "ink", "paper"];
 
@@ -75,7 +76,7 @@ export function Work() {
   };
 
   return (
-    <section ref={ref} id="projects" className="section work">
+    <section ref={ref} id="projects" onPointerMove={followPointer} className="section work">
       <div className="wrap work-pin">
         <h2>Selected work</h2>
         <div className="cases" onFocus={reveal}>
