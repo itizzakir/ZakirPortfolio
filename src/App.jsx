@@ -6,6 +6,7 @@ import { Seo } from "./components/seo/Seo";
 import { ErrorBoundary } from "./components/shared/ErrorBoundary";
 import { Cursor } from "./components/ui/Cursor";
 import { ThemeDock } from "./components/ui/ThemeDock";
+import { Playful } from "./components/ui/Playful";
 import { Nav } from "./components/Nav";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
@@ -33,6 +34,7 @@ export default function App() {
     <ErrorBoundary>
       <Seo />
       <Cursor />
+      <Playful />
       <Nav />
       <ThemeDock />
       <Routes>

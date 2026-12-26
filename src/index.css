@@ -333,3 +333,17 @@ footer { padding-bottom: 3.5rem; }
   .spotlight i, .beam, .meteors i, .case-body::before, .lamp i { animation: none; }
   .meteors, .beam { display: none; }
 }
+
+/* React Bits-style effects (src/components/ui/Playful.jsx) */
+.playful { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 55; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name { animation: glitch 5s steps(1) 4s infinite; }
+}
+@keyframes glitch {
+  0%, 8%, 100% { text-shadow: none; }
+  1% { text-shadow: -.05em 0 #ff2fa8, .05em 0 #21e6ff; }
+  3% { text-shadow: .06em .01em #ff2fa8, -.04em 0 #21e6ff; }
+  5% { text-shadow: -.02em -.01em #ff2fa8, .07em 0 #21e6ff; }
+  7% { text-shadow: .03em 0 #ff2fa8, -.03em 0 #21e6ff; }
+}
+.fx-running .hero-name { animation-play-state: paused; }
