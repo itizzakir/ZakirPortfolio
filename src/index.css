@@ -383,3 +383,54 @@ footer { padding-bottom: 3.5rem; }
 .confetti { position: fixed; z-index: 95; width: 8px; height: 14px; margin: -7px 0 0 -4px; pointer-events: none; }
 @media (max-width: 899px) { .odometer { gap: .75rem; font-size: .85rem; } .badge-strap { height: 3.5rem; } }
 @media (prefers-reduced-motion: reduce) { .menu[open] { animation: none; } }
+
+/* Theme worlds (src/components/ui/Worlds.jsx): a scene, weather and type style for each theme */
+.weather { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 45; pointer-events: none; }
+.world { position: absolute; inset: 0; overflow: hidden; pointer-events: none; contain: strict; }
+.world > div { position: absolute; display: none; }
+.offscreen .world, .offscreen .world * { animation-play-state: paused !important; }
+
+/* cobalt: orbit rings */
+:root:not([data-theme]) .w-orbit, :root[data-theme="cobalt"] .w-orbit { display: block; width: min(70vw, 46rem); aspect-ratio: 1; right: -8%; top: 4%; }
+.w-orbit i { position: absolute; inset: 0; border: 1px solid color-mix(in srgb, var(--lilac) 45%, transparent); border-radius: 50%; animation: world-spin 24s linear infinite; }
+.w-orbit i::after { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 18px 4px var(--coral); }
+.w-orbit i:nth-child(2) { inset: 14%; animation-duration: 16s; animation-direction: reverse; }
+.w-orbit i:nth-child(3) { inset: 30%; animation-duration: 10s; }
+@keyframes world-spin { to { rotate: 1turn; } }
+
+/* synthwave: striped sun over a neon floor */
+:root[data-theme="synthwave"] :is(.w-sun, .w-grid) { display: block; }
+.w-sun { width: min(46vw, 30rem); aspect-ratio: 1; right: 10%; bottom: 30%; border-radius: 50%; background: linear-gradient(#ffd34d, #ff4d9d 55%, #8a2be2); opacity: .7; -webkit-mask: linear-gradient(#000 0 0) top / 100% 55% no-repeat, repeating-linear-gradient(#000 0 14px, transparent 14px 20px); mask: linear-gradient(#000 0 0) top / 100% 55% no-repeat, repeating-linear-gradient(#000 0 14px, transparent 14px 20px); }
+.w-grid { left: -50%; right: -50%; bottom: 0; height: 34%; overflow: hidden; transform: perspective(340px) rotateX(58deg); transform-origin: bottom; border-top: 2px solid var(--coral); }
+.w-grid i { position: absolute; inset: -60px 0 0; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--coral) 70%, transparent) 0 2px, transparent 2px 60px), repeating-linear-gradient(color-mix(in srgb, var(--coral) 70%, transparent) 0 2px, transparent 2px 60px); animation: world-drive 1.2s linear infinite; }
+@keyframes world-drive { to { transform: translateY(60px); } }
+:root[data-theme="synthwave"] :is(main section:not(.contact) h2) { font-style: italic; text-shadow: 0 0 .12em var(--cobalt), .045em .045em 0 color-mix(in srgb, var(--coral) 80%, transparent); }
+
+/* matrix: terminal type and a sweeping scan line */
+:root[data-theme="matrix"] .w-scan { display: block; inset: 0; background: repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / .22) 3px 4px); }
+.w-scan i { position: absolute; top: 0; left: 0; right: 0; height: 14%; background: linear-gradient(transparent, color-mix(in srgb, var(--coral) 24%, transparent)); border-bottom: 1px solid color-mix(in srgb, var(--coral) 60%, transparent); will-change: transform; animation: world-scan 5s linear infinite; }
+@keyframes world-scan { from { transform: translateY(-100%); } to { transform: translateY(800%); } }
+:root[data-theme="matrix"] :is(.hero-name, main h2, .odometer strong) { font-family: ui-monospace, Consolas, monospace; letter-spacing: -0.06em; text-shadow: 0 0 .2em color-mix(in srgb, var(--coral) 70%, transparent); }
+:root[data-theme="matrix"] :is(.btn, .case-body, .layer, .badge-card, .shot, .play-pick, .nav, .dock-btn) { border-radius: 4px; }
+
+/* lava: molten blobs rising from the floor */
+:root[data-theme="lava"] .w-blobs, :root[data-theme="candy"] .w-blobs { display: block; inset: 0; }
+.w-blobs i { position: absolute; width: 26vmax; height: 26vmax; will-change: transform; border-radius: 50%; left: -4%; bottom: -17vmax; background: radial-gradient(closest-side, var(--coral), color-mix(in srgb, var(--cobalt) 75%, transparent) 55%, transparent); animation: world-rise 9s ease-in-out infinite alternate; }
+.w-blobs i:nth-child(2) { left: 28%; animation-duration: 12s; animation-delay: -4s; }
+.w-blobs i:nth-child(3) { left: 55%; animation-duration: 10s; animation-delay: -7s; }
+.w-blobs i:nth-child(4) { left: 80%; animation-duration: 14s; animation-delay: -2s; }
+@keyframes world-rise { to { transform: translateY(-22vmax) scale(1.25, .85); } }
+:root[data-theme="lava"] :is(.hero-name, main h2) { text-shadow: 0 -.04em .18em color-mix(in srgb, var(--coral) 75%, transparent), 0 .03em 0 var(--cobalt); }
+
+/* candy: glossy floating sweets, round shapes, sticker shadows */
+:root[data-theme="candy"] .w-blobs i { width: 13vmax; height: 13vmax; bottom: 18%; background: radial-gradient(circle at 32% 28%, #fff 0 8%, var(--coral) 30%, var(--cobalt)); opacity: .75; animation-name: world-bob; animation-duration: 4s; }
+:root[data-theme="candy"] .w-blobs i:nth-child(2) { left: 38%; bottom: 66%; width: 7vmax; height: 7vmax; background: radial-gradient(circle at 32% 28%, #fff 0 8%, var(--lilac) 35%, var(--coral)); animation-duration: 5s; }
+:root[data-theme="candy"] .w-blobs i:nth-child(3) { left: 62%; bottom: 34%; animation-duration: 6s; }
+:root[data-theme="candy"] .w-blobs i:nth-child(4) { left: 84%; bottom: 62%; width: 9vmax; height: 9vmax; animation-duration: 4.5s; }
+@keyframes world-bob { to { transform: translateY(-6vmax) rotate(40deg) scale(1.08, .94); } }
+:root[data-theme="candy"] :is(.hero-name, main h2) { text-shadow: .05em .06em 0 var(--coral), .1em .12em 0 var(--cobalt); }
+:root[data-theme="candy"] :is(.case-body, .layer, .badge-card, .shot) { border-radius: 3rem; }
+:root[data-theme="candy"] :is(.btn, .play-pick, .dock-btn) { box-shadow: 4px 5px 0 var(--coral); }
+
+@media (max-width: 899px) { .w-sun { right: -5%; bottom: 55%; width: 14rem; opacity: .5; } .w-orbit { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .world * { animation: none !important; } }

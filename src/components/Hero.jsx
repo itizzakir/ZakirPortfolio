@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { personal } from "../constants/portfolio";
 import { gsap, useGSAP, SplitText, MOTION, scrollToId } from "../lib/motion";
+import { HeroWorld } from "./ui/Worlds";
 import { onIntroDone } from "../lib/intro";
 import { Aurora } from "./ui/Aurora";
 import { Magnetic } from "./ui/Magnetic";
@@ -46,6 +47,7 @@ export function Hero() {
   return (
     <section ref={ref} id="home" className="hero">
       <Aurora />
+      <HeroWorld />
       {ready ? (
         <Suspense fallback={null}>
           <Particles />

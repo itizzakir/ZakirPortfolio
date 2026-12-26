@@ -1,3 +1,4 @@
+import { Weather } from "./components/ui/Worlds";
 import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import Lenis from "lenis";
@@ -35,6 +36,7 @@ export default function App() {
       <Seo />
       <Cursor />
       <Playful />
+      <Weather />
       <Nav />
       <ThemeDock />
       <Routes>
