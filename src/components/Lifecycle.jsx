@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { techGroups } from "../constants/portfolio";
 import { gsap, useGSAP, DESKTOP } from "../lib/motion";
+import { Toolbox } from "./Toolbox";
 
 const layers = [
   { name: "Browser", does: "The user clicks. React renders and Axios sends the call.", log: "GET /api/employees", tools: ["React.js", "Redux", "React Router", "Axios", "Tailwind CSS"] },
@@ -74,14 +74,7 @@ export function Lifecycle() {
           </div>
         </div>
       </div>
-      <div className="wrap toolbox">
-        {techGroups.map((g) => (
-          <div key={g.title} className="toolbox-row">
-            <h3>{g.title}</h3>
-            <p>{g.items.join(", ")}</p>
-          </div>
-        ))}
-      </div>
+      <Toolbox />
     </section>
   );
 }

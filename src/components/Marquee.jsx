@@ -19,6 +19,7 @@ export function Marquee() {
           end: "bottom top",
           onUpdate: (self) => {
             const boost = gsap.utils.clamp(-5, 5, self.getVelocity() / 250) || self.direction;
+            gsap.to(".marquee-track span", { skewX: gsap.utils.clamp(-18, 18, self.getVelocity() / -90), duration: 0.2, overwrite: true, onComplete: () => gsap.to(".marquee-track span", { skewX: 0, duration: 0.8 }) });
             loops.forEach((loop) => {
               gsap.killTweensOf(loop);
               loop.timeScale(boost);

@@ -22,6 +22,11 @@ export function Contact() {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         const split = SplitText.create(".contact h2", { type: "words,chars", mask: "chars" });
+        gsap.fromTo(
+          ref.current,
+          { clipPath: "circle(8% at 50% 0%)" },
+          { clipPath: "circle(150% at 50% 0%)", ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 15%", scrub: true } },
+        );
         gsap.from(split.chars, { yPercent: 110, stagger: 0.02, scrollTrigger: { trigger: ".contact h2", start: "top 85%" } });
       });
     },

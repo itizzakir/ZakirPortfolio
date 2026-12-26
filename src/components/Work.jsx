@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { projects } from "../constants/portfolio";
-import { gsap, useGSAP, DESKTOP } from "../lib/motion";
+import { gsap, useGSAP, ScrollTrigger, DESKTOP, scrollToY } from "../lib/motion";
 import { Magnetic } from "./ui/Magnetic";
 
 const tones = ["cobalt", "coral", "lilac", "ink", "paper"];
@@ -12,27 +12,61 @@ export function Work() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(DESKTOP, () => {
-        const cards = gsap.utils.toArray(".case");
-        cards.forEach((card, i) => {
+        const root = ref.current;
+        root.classList.add("is-horizontal");
+        const track = root.querySelector(".cases");
+        const distance = () => track.scrollWidth - track.parentElement.clientWidth;
+        const skew = gsap.quickTo(".case", "skewX", { duration: 0.5, ease: "power3" });
+        const settle = gsap.delayedCall(0.15, () => skew(0)).pause();
+        const slide = gsap.to(track, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".work-pin",
+            start: "top top",
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              skew(gsap.utils.clamp(-7, 7, self.getVelocity() / -350));
+              settle.restart(true);
+              gsap.set(".work-meter i", { scaleX: self.progress });
+            },
+          },
+        });
+        gsap.utils.toArray(".case").forEach((card, i) => {
+          if (i === 0) return;
           gsap.from(card.querySelectorAll(".chip"), {
-            x: 90,
+            x: 120,
             opacity: 0,
-            stagger: 0.08,
-            scrollTrigger: { trigger: card.parentElement, start: "top 65%", toggleActions: "play none none reverse" },
+            stagger: 0.07,
+            scrollTrigger: { trigger: card, containerAnimation: slide, start: "left 75%", toggleActions: "play none none reverse" },
           });
-          const next = cards[i + 1];
-          if (!next) return;
-          gsap.to(card.querySelector(".case-body"), {
-            scale: 0.92,
-            filter: "brightness(0.55)",
+          gsap.from(card.querySelector(".case-body"), {
+            rotateY: -28,
+            scale: 0.84,
             ease: "none",
-            scrollTrigger: { trigger: next.parentElement, start: "top bottom", end: "top 12%", scrub: true },
+            scrollTrigger: { trigger: card, containerAnimation: slide, start: "left right", end: "left 30%", scrub: true },
           });
         });
+        return () => {
+          settle.kill();
+          root.classList.remove("is-horizontal");
+        };
       });
     },
     { scope: ref },
   );
+
+  const reveal = (e) => {
+    const slot = e.target.closest(".case-slot");
+    const st = ScrollTrigger.getAll().find((t) => t.pin && t.trigger.classList.contains("work-pin"));
+    if (!slot || !st || !e.target.matches(":focus-visible")) return;
+    ref.current.querySelector(".work-pin").scrollLeft = 0;
+    const max = slot.parentElement.scrollWidth - slot.parentElement.parentElement.clientWidth;
+    scrollToY(st.start + Math.min(max, slot.offsetLeft));
+  };
 
   const tilt = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -42,11 +76,11 @@ export function Work() {
 
   return (
     <section ref={ref} id="projects" className="section work">
-      <div className="wrap">
+      <div className="wrap work-pin">
         <h2>Selected work</h2>
-        <div className="cases">
+        <div className="cases" onFocus={reveal}>
           {projects.map((p, i) => (
-            <div className="case-slot" key={p.name} style={{ "--i": i }}>
+            <div className="case-slot" key={p.name}>
               <article className="case">
                 <div className={`case-body tone-${tones[i % tones.length]}`} onPointerMove={tilt}>
                   <div className="case-copy">
@@ -68,6 +102,7 @@ export function Work() {
             </div>
           ))}
         </div>
+        <span className="work-meter" aria-hidden="true"><i /></span>
       </div>
     </section>
   );
