@@ -11,6 +11,7 @@ export const THEMES = [
   { id: "holo", name: "Hologram" },
   { id: "ocean", name: "Deep Sea" },
   { id: "sakura", name: "Sakura" },
+  { id: "glass", name: "Glass" },
 ];
 
 export function readTheme() {

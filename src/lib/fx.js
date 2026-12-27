@@ -305,6 +305,26 @@ const EFFECTS = {
     };
   },
 
+  /* a pane of glass sliding across */
+  glass({ w, h }) {
+    const slant = h * 0.45;
+    return {
+      duration: 1600,
+      front: (p) => {
+        const x = -slant - 20 + smooth(p) * (w + slant * 2 + 60);
+        return [[-slant - 40, -20], [x + slant, -20], [x, h + 20], [-slant - 40, h + 20]];
+      },
+      paint(g, pts) {
+        const edge = [pts[1], pts[2]];
+        line(g, edge, 90, "rgba(255,255,255,.14)", false, -45);
+        line(g, edge, 26, "rgba(255,255,255,.3)", false, -13);
+        line(g, edge, 3, "#fff", false);
+        line(g, edge, 2, "rgba(126,232,255,.9)", false, 8);
+        line(g, edge, 2, "rgba(255,179,230,.9)", false, 14);
+      },
+    };
+  },
+
   /* bubble pop with confetti */
   candy(box) {
     const colors = ["#ff77a8", "#ffe066", "#35d0ff", "#ffffff"];

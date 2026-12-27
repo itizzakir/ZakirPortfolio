@@ -15,6 +15,7 @@ export function HeroWorld() {
       <div className="w-prism"><i /><i /></div>
       <div className="w-rays"><i /><i /><i /><i /></div>
       <div className="w-moon"><i /></div>
+      <div className="w-glass"><i /><i /><i /><b /><b /></div>
     </div>
   );
 }
@@ -163,6 +164,26 @@ Object.assign(kinds, {
         }
       }
       c.stroke();
+    },
+  },
+  glass: {
+    count: 16,
+    make: (w, h) => ({ x: rand(0, w), y: rand(0, h), r: rand(14, 42), v: rand(8, 24), a: rand(0, 6.28) }),
+    draw(c, p, dt, w, h, col) {
+      p.y -= p.v * dt;
+      p.a += dt * 0.35;
+      if (p.y < -60) Object.assign(p, { y: h + 60, x: rand(0, w) });
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(p.a);
+      c.beginPath();
+      c.roundRect(-p.r / 2, -p.r / 2, p.r, p.r, p.r * 0.28);
+      c.fillStyle = c.strokeStyle = col[2];
+      c.globalAlpha = 0.07;
+      c.fill();
+      c.globalAlpha = 0.32;
+      c.stroke();
+      c.restore();
     },
   },
   sakura: {
