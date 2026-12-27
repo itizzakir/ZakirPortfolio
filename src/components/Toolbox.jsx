@@ -26,9 +26,10 @@ export function Toolbox() {
         Bodies.rectangle(-50, -H, 100, H * 4, wall),
         Bodies.rectangle(W + 50, -H, 100, H * 4, wall),
       ]);
+      // Read every pill's size once: reading it again after each move forces a new layout.
+      const sizes = pills.map((el) => [el.offsetWidth, el.offsetHeight]);
       const bodies = pills.map((el, i) => {
-        const w = el.offsetWidth;
-        const h = el.offsetHeight;
+        const [w, h] = sizes[i];
         const body = Bodies.rectangle(w / 2 + Math.random() * Math.max(1, W - w), -60 - i * 45, w, h, {
           chamfer: { radius: h / 2 - 1 }, restitution: 0.45, friction: 0.25,
         });
@@ -49,14 +50,17 @@ export function Toolbox() {
       box.addEventListener("dblclick", kick);
 
       const paint = () => bodies.forEach((b, i) => {
-        const el = pills[i];
-        el.style.transform = `translate(${b.position.x - el.offsetWidth / 2}px, ${b.position.y - el.offsetHeight / 2}px) rotate(${b.angle}rad)`;
+        const [w, h] = sizes[i];
+        pills[i].style.transform = `translate(${b.position.x - w / 2}px, ${b.position.y - h / 2}px) rotate(${b.angle}rad)`;
       });
       Events.on(engine, "afterUpdate", paint);
       const runner = Runner.create();
-      Runner.run(runner, engine);
+      // Only simulate while the box can be seen.
+      const onScreen = new IntersectionObserver(([e]) => (e.isIntersecting ? Runner.run(runner, engine) : Runner.stop(runner)));
+      onScreen.observe(box);
 
       cleanup = () => {
+        onScreen.disconnect();
         Runner.stop(runner);
         Events.off(engine, "afterUpdate", paint);
         box.removeEventListener("dblclick", kick);
