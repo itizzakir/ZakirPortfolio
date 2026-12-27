@@ -504,5 +504,4 @@ footer { padding-bottom: 3.5rem; }
 .w-glass b { position: absolute; width: 22vmax; height: 27vmax; right: 12%; top: 18%; border-radius: 2rem; rotate: 10deg; border: 1px solid var(--edge); background: linear-gradient(140deg, rgb(255 255 255 / .22), var(--frost) 50%); box-shadow: var(--shine); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .w-glass b + b { width: 14vmax; height: 14vmax; right: 33%; top: 34%; rotate: -14deg; }
 @keyframes world-float { to { transform: translate(-3vmax, 5vmax) scale(1.08); } }
-/* phones skip the live blur behind the big panes and use a milkier tint instead */
-@media (max-width: 899px) { :root[data-theme="glass"] .w-glass b { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(140deg, rgb(255 255 255 / .28), rgb(255 255 255 / .1) 60%); } .w-glass i { opacity: .6; } .w-glass b { right: -4%; top: 10%; } .w-glass b + b { right: 34%; top: 6%; } }
+@media (max-width: 899px) { .w-glass i { opacity: .6; } .w-glass b { right: -4%; top: 10%; } .w-glass b + b { right: 34%; top: 6%; } }
